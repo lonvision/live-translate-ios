@@ -1,0 +1,63 @@
+name: Build unsigned IPA
+
+# 不再每次推送都编译。需要安装包时：
+# 1) 在 GitHub 仓库 Actions → Build unsigned IPA → Run workflow 手动运行；或
+# 2) 推送一个 v 开头的标签，例如 git tag v0.2.0 && git push origin v0.2.0
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (unsigned, for sideloading)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project LiveTranslate.xcodeproj \
+            -scheme LiveTranslate \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tee build.log
+
+      - name: Package IPA
+        run: |
+          rm -rf Payload
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/LiveTranslate.app Payload/
+          zip -qry LiveTranslate.ipa Payload
+          ls -lh LiveTranslate.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiveTranslate-ipa
+          path: LiveTranslate.ipa
+          retention-days: 14
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log

@@ -1,0 +1,42 @@
+name: LiveTranslate
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  LiveTranslate:
+    type: application
+    platform: iOS
+    sources:
+      - path: LiveTranslate
+    info:
+      path: LiveTranslate/Info.plist
+      properties:
+        CFBundleDisplayName: 拍译
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: zh-Hans
+        UILaunchScreen: {}
+        NSCameraUsageDescription: 用于实时识别并翻译镜头中的文字
+        ITSAppUsesNonExemptEncryption: false
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        # 自签安装时 Sideloadly / SideStore 会按你的 Apple ID 自动改写
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.livetranslate
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+    scheme: {}
