@@ -1,4 +1,5 @@
 import CoreGraphics
+import QuartzCore
 import Foundation
 import os
 import Vision
